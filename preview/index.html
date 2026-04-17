@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ToDo リスト</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Noto Sans JP', sans-serif; }
+    .todo-enter { animation: slideIn 0.2s ease; }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+  <main class="min-h-screen flex flex-col items-center py-16 px-4">
+    <div class="w-full max-w-md" id="app">
+
+      <!-- Header -->
+      <div class="mb-8 text-center">
+        <h1 class="text-4xl font-bold text-gray-800 tracking-tight">ToDo</h1>
+        <p id="subtitle" class="mt-1 text-sm text-gray-400"></p>
+      </div>
+
+      <!-- Input -->
+      <div class="flex gap-2 mb-6">
+        <input
+          id="todo-input"
+          type="text"
+          placeholder="新しいタスクを入力..."
+          class="flex-1 px-4 py-3 rounded-xl border border-gray-200 bg-white shadow-sm text-gray-700 placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent transition"
+        />
+        <button
+          id="add-btn"
+          class="px-5 py-3 rounded-xl bg-indigo-500 text-white font-medium shadow-sm hover:bg-indigo-600 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+        >追加</button>
+      </div>
+
+      <!-- Filter tabs -->
+      <div class="flex gap-1 mb-4 bg-gray-100 p-1 rounded-xl">
+        <button data-filter="all"    class="filter-btn flex-1 py-1.5 rounded-lg text-sm font-medium transition-all bg-white text-indigo-600 shadow-sm">すべて</button>
+        <button data-filter="active" class="filter-btn flex-1 py-1.5 rounded-lg text-sm font-medium transition-all text-gray-500 hover:text-gray-700">未完了</button>
+        <button data-filter="done"   class="filter-btn flex-1 py-1.5 rounded-lg text-sm font-medium transition-all text-gray-500 hover:text-gray-700">完了済み</button>
+      </div>
+
+      <!-- Todo list -->
+      <ul id="todo-list" class="space-y-2"></ul>
+
+      <!-- Clear completed -->
+      <div id="clear-wrapper" class="mt-4 text-right hidden">
+        <button id="clear-btn" class="text-xs text-gray-400 hover:text-red-400 transition-colors">
+          完了済みをすべて削除
+        </button>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    let todos = JSON.parse(localStorage.getItem('todos') || '[]');
+    let filter = 'all';
+
+    const input    = document.getElementById('todo-input');
+    const addBtn   = document.getElementById('add-btn');
+    const list     = document.getElementById('todo-list');
+    const subtitle = document.getElementById('subtitle');
+    const clearBtn = document.getElementById('clear-btn');
+    const clearWrap= document.getElementById('clear-wrapper');
+
+    function save() { localStorage.setItem('todos', JSON.stringify(todos)); }
+
+    function render() {
+      const activeCount = todos.filter(t => !t.completed).length;
+      subtitle.textContent = activeCount > 0
+        ? `${activeCount} 件の未完了タスク`
+        : todos.length > 0 ? '全て完了しています 🎉' : 'タスクを追加してみましょう';
+
+      const filtered = todos.filter(t => {
+        if (filter === 'active') return !t.completed;
+        if (filter === 'done')   return t.completed;
+        return true;
+      });
+
+      list.innerHTML = '';
+
+      if (filtered.length === 0) {
+        const empty = document.createElement('li');
+        empty.className = 'text-center py-12 text-gray-300 text-sm';
+        empty.textContent = 'タスクがありません';
+        list.appendChild(empty);
+      } else {
+        filtered.forEach(todo => {
+          const li = document.createElement('li');
+          li.className = `todo-enter flex items-center gap-3 px-4 py-3 rounded-xl bg-white shadow-sm border transition-all ${
+            todo.completed ? 'border-gray-100 opacity-60' : 'border-gray-100 hover:border-indigo-200'
+          }`;
+
+          const checkBtn = document.createElement('button');
+          checkBtn.className = `w-5 h-5 rounded-full border-2 flex-shrink-0 flex items-center justify-center transition-all ${
+            todo.completed ? 'bg-indigo-500 border-indigo-500' : 'border-gray-300 hover:border-indigo-400'
+          }`;
+          checkBtn.innerHTML = todo.completed
+            ? `<svg class="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`
+            : '';
+          checkBtn.addEventListener('click', () => {
+            todos = todos.map(t => t.id === todo.id ? {...t, completed: !t.completed} : t);
+            save(); render();
+          });
+
+          const span = document.createElement('span');
+          span.className = `flex-1 text-sm ${todo.completed ? 'line-through text-gray-400' : 'text-gray-700'}`;
+          span.textContent = todo.text;
+
+          const delBtn = document.createElement('button');
+          delBtn.className = 'text-gray-300 hover:text-red-400 transition-colors p-1 rounded-lg hover:bg-red-50';
+          delBtn.innerHTML = `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>`;
+          delBtn.addEventListener('click', () => {
+            todos = todos.filter(t => t.id !== todo.id);
+            save(); render();
+          });
+
+          li.appendChild(checkBtn);
+          li.appendChild(span);
+          li.appendChild(delBtn);
+          list.appendChild(li);
+        });
+      }
+
+      const hasDone = todos.some(t => t.completed);
+      clearWrap.classList.toggle('hidden', !hasDone);
+
+      // Update filter buttons
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const active = btn.dataset.filter === filter;
+        btn.className = `filter-btn flex-1 py-1.5 rounded-lg text-sm font-medium transition-all ${
+          active ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'
+        }`;
+      });
+
+      addBtn.disabled = !input.value.trim();
+    }
+
+    function addTodo() {
+      const text = input.value.trim();
+      if (!text) return;
+      todos.unshift({ id: crypto.randomUUID(), text, completed: false });
+      input.value = '';
+      save(); render();
+      input.focus();
+    }
+
+    addBtn.addEventListener('click', addTodo);
+    input.addEventListener('keydown', e => e.key === 'Enter' && addTodo());
+    input.addEventListener('input', () => { addBtn.disabled = !input.value.trim(); });
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => { filter = btn.dataset.filter; render(); });
+    });
+
+    clearBtn.addEventListener('click', () => {
+      todos = todos.filter(t => !t.completed);
+      save(); render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
