@@ -154,7 +154,7 @@
     }
 
     addBtn.addEventListener('click', addTodo);
-    input.addEventListener('keydown', e => e.key === 'Enter' && addTodo());
+    input.addEventListener('keydown', e => e.key === 'Enter' && !e.isComposing && addTodo());
     input.addEventListener('input', () => { addBtn.disabled = !input.value.trim(); });
 
     document.querySelectorAll('.filter-btn').forEach(btn => {
