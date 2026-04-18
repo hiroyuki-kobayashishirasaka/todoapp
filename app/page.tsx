@@ -73,12 +73,12 @@ export default function Home() {
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && addTodo()}
             placeholder="新しいタスクを入力..."
-            className="flex-1 px-4 py-3 rounded-xl border border-gray-200 bg-white shadow-sm text-gray-700 placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent transition"
+            className="flex-1 min-w-0 px-4 py-3 rounded-xl border border-gray-200 bg-white shadow-sm text-gray-700 placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent transition"
           />
           <button
             onClick={addTodo}
             disabled={!input.trim()}
-            className="px-5 py-3 rounded-xl bg-indigo-500 text-white font-medium shadow-sm hover:bg-indigo-600 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+            className="flex-shrink-0 whitespace-nowrap px-5 py-3 rounded-xl bg-indigo-500 text-white font-medium shadow-sm hover:bg-indigo-600 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
           >
             追加
           </button>
